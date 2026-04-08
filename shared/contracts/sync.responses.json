@@ -1,0 +1,68 @@
+{
+  "pushResponse": {
+    "appliedChanges": ["550e8400-e29b-41d4-a716-446655440000"],
+    "conflicts": [],
+    "serverCheckpoint": "2026-04-08T10:00:01Z",
+    "nextCursor": "cursor:2026-04-08T10:00:01Z"
+  },
+  "pushResponseWithConflict": {
+    "appliedChanges": [],
+    "conflicts": [
+      {
+        "entityId": "550e8400-e29b-41d4-a716-446655440001",
+        "serverVersion": 3,
+        "clientVersion": 2,
+        "serverRecord": {
+          "entityType": "Transaction",
+          "entityId":   "550e8400-e29b-41d4-a716-446655440001",
+          "version":    3,
+          "operation":  "update",
+          "deviceId":   "device-b",
+          "updatedAt":  "2026-04-08T09:50:00Z",
+          "payload":    { "amount": -800, "note": "Updated on device B" }
+        },
+        "clientRecord": {
+          "entityType": "Transaction",
+          "entityId":   "550e8400-e29b-41d4-a716-446655440001",
+          "version":    2,
+          "operation":  "update",
+          "deviceId":   "device-a",
+          "updatedAt":  "2026-04-08T09:45:00Z",
+          "payload":    { "amount": -600, "note": "Updated on device A" }
+        }
+      }
+    ],
+    "serverCheckpoint": "2026-04-08T10:00:01Z",
+    "nextCursor": "cursor:2026-04-08T10:00:01Z"
+  },
+  "pullResponse": {
+    "records": [
+      {
+        "entityType": "Transaction",
+        "entityId":   "6ba7b810-9dad-11d1-80b4-00c04fd430c8",
+        "version":    1,
+        "operation":  "create",
+        "deviceId":   "device-b",
+        "updatedAt":  "2026-04-08T08:30:00Z",
+        "payload":    { "accountId": "acc-1", "amount": 100000, "note": "Salary" }
+      }
+    ],
+    "nextCursor": "cursor:2026-04-08T10:05:00Z",
+    "hasMore": false
+  },
+  "backupExport": {
+    "exportedAt": "2026-04-08T12:00:00Z",
+    "version": "1",
+    "data": {
+      "accounts":     [{ "id": "acc-1", "name": "Cash", "currency": "CNY", "initialBalance": 0 }],
+      "transactions": [{ "id": "t1", "accountId": "acc-1", "amount": -500, "currency": "CNY" }],
+      "loans":        [],
+      "loanPayments": [],
+      "budgets":      []
+    }
+  },
+  "backupImportResponse": {
+    "importedEntities": 2,
+    "restoredAt": "2026-04-08T12:01:00Z"
+  }
+}

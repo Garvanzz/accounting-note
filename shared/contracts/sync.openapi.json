@@ -1,0 +1,172 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Accounting Sync API",
+    "version": "1.0.0",
+    "description": "Self-hosted sync and backup REST API for the personal accounting app"
+  },
+  "servers": [{ "url": "http://localhost:8080" }],
+  "paths": {
+    "/sync/push": {
+      "post": {
+        "summary": "Push local changes to server",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PushRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Push accepted",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PushResponse" } } }
+          }
+        }
+      }
+    },
+    "/sync/pull": {
+      "get": {
+        "summary": "Pull server changes since cursor",
+        "parameters": [
+          { "name": "since", "in": "query", "schema": { "type": "string" } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 200 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Records returned",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PullResponse" } } }
+          }
+        }
+      }
+    },
+    "/sync/resolve": {
+      "post": {
+        "summary": "Submit conflict resolutions",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ResolveRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Resolutions applied" }
+        }
+      }
+    },
+    "/backup/export": {
+      "get": {
+        "summary": "Full backup export",
+        "responses": {
+          "200": {
+            "description": "Full snapshot",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/BackupExport" } } }
+          }
+        }
+      }
+    },
+    "/backup/import": {
+      "post": {
+        "summary": "Restore from backup",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/BackupExport" } } }
+        },
+        "responses": {
+          "200": {
+            "description": "Import complete",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/BackupImportResponse" } } }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "SyncRecord": {
+        "type": "object",
+        "required": ["entityType","entityId","version","operation","deviceId","updatedAt"],
+        "properties": {
+          "entityType": { "type": "string" },
+          "entityId":   { "type": "string", "format": "uuid" },
+          "version":    { "type": "integer" },
+          "operation":  { "type": "string", "enum": ["create","update","delete"] },
+          "deviceId":   { "type": "string", "format": "uuid" },
+          "updatedAt":  { "type": "string", "format": "date-time" },
+          "payload":    { "type": "object" }
+        }
+      },
+      "PushRequest": {
+        "type": "object",
+        "required": ["deviceId","records"],
+        "properties": {
+          "deviceId": { "type": "string" },
+          "records":  { "type": "array", "items": { "$ref": "#/components/schemas/SyncRecord" } }
+        }
+      },
+      "PushResponse": {
+        "type": "object",
+        "properties": {
+          "appliedChanges":   { "type": "array", "items": { "type": "string" } },
+          "conflicts":        { "type": "array", "items": { "$ref": "#/components/schemas/Conflict" } },
+          "serverCheckpoint": { "type": "string" },
+          "nextCursor":       { "type": "string" }
+        }
+      },
+      "PullResponse": {
+        "type": "object",
+        "properties": {
+          "records":    { "type": "array", "items": { "$ref": "#/components/schemas/SyncRecord" } },
+          "nextCursor": { "type": "string" },
+          "hasMore":    { "type": "boolean" }
+        }
+      },
+      "Conflict": {
+        "type": "object",
+        "properties": {
+          "entityId":      { "type": "string" },
+          "serverVersion": { "type": "integer" },
+          "clientVersion": { "type": "integer" },
+          "serverRecord":  { "$ref": "#/components/schemas/SyncRecord" },
+          "clientRecord":  { "$ref": "#/components/schemas/SyncRecord" }
+        }
+      },
+      "ResolveRequest": {
+        "type": "object",
+        "required": ["deviceId","resolutions"],
+        "properties": {
+          "deviceId": { "type": "string" },
+          "resolutions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "entityId":      { "type": "string" },
+                "chosenVersion": { "type": "string", "enum": ["server","client","merged"] },
+                "mergedPayload": { "type": "object" }
+              }
+            }
+          }
+        }
+      },
+      "BackupExport": {
+        "type": "object",
+        "properties": {
+          "exportedAt": { "type": "string" },
+          "version":    { "type": "string" },
+          "data":       { "type": "object" }
+        }
+      },
+      "BackupImportResponse": {
+        "type": "object",
+        "properties": {
+          "importedEntities": { "type": "integer" },
+          "restoredAt":       { "type": "string" }
+        }
+      }
+    }
+  }
+}
