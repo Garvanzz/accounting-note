@@ -12,5 +12,6 @@ pub mod ledger;
 pub mod loan;
 pub mod budget;
 pub mod storage;
+pub mod ffi;
 
 pub use domain::*;
