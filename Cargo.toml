@@ -1,0 +1,7 @@
+[workspace]
+members = [
+    "core/rust",
+    "server",
+    "tests/e2e",
+]
+resolver = "2"

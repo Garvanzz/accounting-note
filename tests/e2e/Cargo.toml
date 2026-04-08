@@ -1,0 +1,13 @@
+[package]
+name = "accounting-e2e"
+version = "0.1.0"
+edition = "2021"
+
+[dev-dependencies]
+accounting-core   = { path = "../../core/rust" }
+accounting-server = { path = "../../server" }
+actix-web         = { version = "4", features = ["macros"] }
+actix-rt          = "2"
+serde_json        = "1"
+tempfile          = "3"
+tokio             = { version = "1", features = ["full"] }
