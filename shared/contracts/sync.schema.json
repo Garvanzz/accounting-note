@@ -1,0 +1,60 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "accounting:sync:envelope",
+  "title": "SyncRecord",
+  "description": "A single change wrapped in a sync envelope for push/pull operations",
+  "type": "object",
+  "required": ["entityType", "entityId", "version", "operation", "deviceId", "updatedAt"],
+  "properties": {
+    "entityType": {
+      "type": "string",
+      "enum": ["Account", "Transaction", "Loan", "LoanPayment", "Budget"],
+      "description": "The type of domain entity this record represents"
+    },
+    "entityId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Stable UUID of the entity"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Monotonically increasing version number for the entity"
+    },
+    "operation": {
+      "type": "string",
+      "enum": ["create", "update", "delete"],
+      "description": "The operation that produced this record"
+    },
+    "deviceId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "UUID of the device that produced this change"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp of when the change was made (device local clock)"
+    },
+    "payload": {
+      "type": "object",
+      "description": "The entity data; absent for delete operations"
+    }
+  },
+  "examples": [
+    {
+      "entityType": "Transaction",
+      "entityId": "550e8400-e29b-41d4-a716-446655440000",
+      "version": 1,
+      "operation": "create",
+      "deviceId": "6ba7b810-9dad-11d1-80b4-00c04fd430c8",
+      "updatedAt": "2026-04-08T00:00:00Z",
+      "payload": {
+        "accountId": "6ba7b810-9dad-11d1-80b4-00c04fd430c9",
+        "amount": 5000,
+        "currency": "CNY",
+        "note": "Groceries"
+      }
+    }
+  ]
+}

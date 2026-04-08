@@ -1,0 +1,82 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "accounting:domain",
+  "title": "Domain Entities",
+  "description": "Canonical shapes for all domain entities in the accounting app",
+  "definitions": {
+    "Account": {
+      "type": "object",
+      "required": ["id", "name", "currency", "initialBalance", "createdAt"],
+      "properties": {
+        "id":             { "type": "string", "format": "uuid" },
+        "name":           { "type": "string", "maxLength": 100 },
+        "currency":       { "type": "string", "pattern": "^[A-Z]{3}$" },
+        "initialBalance": { "type": "integer", "description": "Balance in minor currency units (e.g. fen, cents)" },
+        "note":           { "type": "string" },
+        "createdAt":      { "type": "string", "format": "date-time" },
+        "deletedAt":      { "type": ["string", "null"], "format": "date-time" }
+      }
+    },
+    "Transaction": {
+      "type": "object",
+      "required": ["id", "accountId", "amount", "currency", "transactedAt", "createdAt"],
+      "properties": {
+        "id":              { "type": "string", "format": "uuid" },
+        "accountId":       { "type": "string", "format": "uuid" },
+        "toAccountId":     { "type": ["string", "null"], "format": "uuid", "description": "Set for transfers" },
+        "amount":          { "type": "integer", "description": "Positive = income, negative = expense, minor units" },
+        "currency":        { "type": "string", "pattern": "^[A-Z]{3}$" },
+        "categoryId":      { "type": ["string", "null"], "format": "uuid" },
+        "note":            { "type": "string" },
+        "transactedAt":    { "type": "string", "format": "date-time" },
+        "createdAt":       { "type": "string", "format": "date-time" },
+        "deletedAt":       { "type": ["string", "null"], "format": "date-time" }
+      }
+    },
+    "Loan": {
+      "type": "object",
+      "required": ["id", "accountId", "principal", "currency", "startDate", "termMonths", "createdAt"],
+      "properties": {
+        "id":           { "type": "string", "format": "uuid" },
+        "accountId":    { "type": "string", "format": "uuid" },
+        "name":         { "type": "string" },
+        "principal":    { "type": "integer", "minimum": 1, "description": "Original principal in minor units" },
+        "currency":     { "type": "string", "pattern": "^[A-Z]{3}$" },
+        "annualRateBps":{ "type": "integer", "minimum": 0, "description": "Annual interest rate in basis points (1% = 100 bps)" },
+        "startDate":    { "type": "string", "format": "date" },
+        "termMonths":   { "type": "integer", "minimum": 1 },
+        "createdAt":    { "type": "string", "format": "date-time" },
+        "paidOffAt":    { "type": ["string", "null"], "format": "date-time" }
+      }
+    },
+    "LoanPayment": {
+      "type": "object",
+      "required": ["id", "loanId", "amount", "paidAt", "createdAt"],
+      "properties": {
+        "id":          { "type": "string", "format": "uuid" },
+        "loanId":      { "type": "string", "format": "uuid" },
+        "amount":      { "type": "integer", "minimum": 1, "description": "Payment amount in minor units" },
+        "principal":   { "type": "integer", "minimum": 0, "description": "Portion applied to principal" },
+        "interest":    { "type": "integer", "minimum": 0, "description": "Portion applied to interest" },
+        "paidAt":      { "type": "string", "format": "date-time" },
+        "createdAt":   { "type": "string", "format": "date-time" }
+      }
+    },
+    "Budget": {
+      "type": "object",
+      "required": ["id", "name", "limitAmount", "currency", "periodType", "createdAt"],
+      "properties": {
+        "id":           { "type": "string", "format": "uuid" },
+        "name":         { "type": "string" },
+        "categoryId":   { "type": ["string", "null"], "format": "uuid" },
+        "limitAmount":  { "type": "integer", "minimum": 1, "description": "Budget limit in minor units" },
+        "currency":     { "type": "string", "pattern": "^[A-Z]{3}$" },
+        "periodType":   { "type": "string", "enum": ["monthly", "weekly", "yearly", "custom"] },
+        "periodStart":  { "type": ["string", "null"], "format": "date" },
+        "periodEnd":    { "type": ["string", "null"], "format": "date" },
+        "createdAt":    { "type": "string", "format": "date-time" },
+        "deletedAt":    { "type": ["string", "null"], "format": "date-time" }
+      }
+    }
+  }
+}
